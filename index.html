@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Priority Scheduling – Materi & Kalkulator Gantt Chart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top nav-glass">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#beranda"><i class="bi bi-bar-chart-steps me-2"></i>PrioSched</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="#beranda">Beranda</a></li>
+        <li class="nav-item"><a class="nav-link" href="#kalkulator">Kalkulator</a></li>
+        <li class="nav-item"><a class="nav-link" href="#simulasi">Simulasi</a></li>
+        <li class="nav-item"><a class="nav-link" href="#latihan">Latihan</a></li>
+        <li class="nav-item"><a class="nav-link" href="#starvation">Starvation</a></li>
+        <li class="nav-item"><a class="nav-link" href="#kuis">Kuis</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page" data-page="beranda">
+<header id="top" class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <h1 class="display-4">Priority Scheduling, dari soal sampai Gantt Chart.</h1>
+        <p class="lead">Pelajari konsepnya, masukkan soalmu, lalu lihat Gantt chart, ST, CT, TAT, RT, WT, AWT, ATAT dan langkah pengerjaannya muncul sekaligus.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="#kalkulator" class="btn btn-accent btn-lg"><i class="bi bi-calculator me-2"></i>Mulai hitung</a>
+          <a href="#materi" class="btn btn-outline-ink btn-lg">Baca materi</a>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="paper-card">
+          <div class="small text-muted mb-2">Contoh hasil (Non-preemptive, angka kecil = prioritas tinggi)</div>
+          <div id="heroGantt"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="container pb-5">
+
+  <section class="section pb-0">
+    <h2>Mau belajar apa hari ini?</h2>
+    <p class="text-muted">Pilih satu menu. Setiap menu punya halamannya sendiri.</p>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      <div class="col"><a class="menu-card" data-k="materi" href="#materi"><i class="bi bi-book"></i><b>Materi</b><span>Konsep, istilah, dan rumus Priority Scheduling.</span></a></div>
+      <div class="col"><a class="menu-card" data-k="hitung" href="#kalkulator"><i class="bi bi-calculator"></i><b>Kalkulator</b><span>Masukkan soal, dapatkan Gantt chart dan semua hitungannya.</span></a></div>
+      <div class="col"><a class="menu-card" data-k="sim" href="#simulasi"><i class="bi bi-play-circle"></i><b>Simulasi</b><span>Lihat CPU bekerja satu langkah demi satu langkah.</span></a></div>
+      <div class="col"><a class="menu-card" data-k="latihan" href="#latihan"><i class="bi bi-pencil-square"></i><b>Latihan</b><span>Kerjakan soal acak lalu periksa jawabanmu.</span></a></div>
+      <div class="col"><a class="menu-card" data-k="aging" href="#starvation"><i class="bi bi-hourglass-split"></i><b>Starvation dan Aging</b><span>Pahami masalah utama dan solusinya lewat demo.</span></a></div>
+      <div class="col"><a class="menu-card" data-k="kuis" href="#kuis"><i class="bi bi-patch-question"></i><b>Kuis</b><span>8 soal acak yang berganti tiap putaran.</span></a></div>
+    </div>
+  </section>
+
+  <section class="section pb-0">
+    <div class="paper-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="h5 mb-0">Progres belajarmu</h3><span id="progPct" class="fw-semibold"></span>
+      </div>
+      <div class="progress mb-3" role="progressbar" aria-label="Progres belajar"><div class="progress-bar" id="progBar" style="width:0"></div></div>
+      <ul class="prog-list" id="progList"></ul>
+      <button class="btn btn-link btn-sm text-danger p-0" id="progReset">Reset progres</button>
+    </div>
+  </section>
+
+  <!-- MATERI -->
+  <section id="materi" class="section">
+    <h2>Materi Priority Scheduling</h2>
+    <p class="text-muted">Klik tiap bagian untuk membuka penjelasannya.</p>
+    <div class="accordion" id="acc">
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#a1">Apa itu Priority Scheduling?</button></h3>
+        <div id="a1" class="accordion-collapse collapse show" data-bs-parent="#acc"><div class="accordion-body">
+          Algoritma penjadwalan CPU yang memilih proses berdasarkan <b>nilai prioritas</b>. Setiap proses punya angka prioritas; proses dengan prioritas tertinggi dijalankan lebih dulu. Jika dua proses punya prioritas sama, dipakai aturan FCFS (yang datang lebih dulu).
+          Pada kebanyakan buku, <b>angka kecil berarti prioritas tinggi</b>, tetapi sebagian soal memakai sebaliknya. Kalkulator ini mendukung keduanya.
+        </div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a2">Non-preemptive vs Preemptive</button></h3>
+        <div id="a2" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body">
+          <div class="row g-3">
+            <div class="col-md-6"><div class="mini-box"><b>Non-preemptive</b><br>Proses yang sudah berjalan tidak bisa diganggu sampai selesai. Pemilihan proses baru hanya terjadi saat CPU bebas.</div></div>
+            <div class="col-md-6"><div class="mini-box"><b>Preemptive</b><br>Jika proses baru datang dengan prioritas lebih tinggi, proses yang sedang berjalan dihentikan sementara (di-preempt) dan CPU diberikan ke proses baru.</div></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a3">Istilah dan rumus</button></h3>
+        <div id="a3" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body">
+          <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Singkatan</th><th>Arti</th><th>Rumus</th></tr></thead>
+            <tbody>
+              <tr><td><b>AT</b></td><td>Arrival Time, waktu tiba</td><td>Dari soal</td></tr>
+              <tr><td><b>BT</b></td><td>Burst Time, lama eksekusi</td><td>Dari soal</td></tr>
+              <tr><td><b>ST</b></td><td>Start Time, awal pertama kali dijalankan</td><td>Dari Gantt chart</td></tr>
+              <tr><td><b>CT</b></td><td>Completion Time, waktu selesai</td><td>Dari Gantt chart</td></tr>
+              <tr><td><b>TAT</b></td><td>Turnaround Time</td><td>CT − AT</td></tr>
+              <tr><td><b>WT</b></td><td>Waiting Time</td><td>TAT − BT</td></tr>
+              <tr><td><b>RT</b></td><td>Response Time</td><td>ST − AT</td></tr>
+              <tr><td><b>AWT</b></td><td>Rata-rata WT</td><td>ΣWT ÷ n</td></tr>
+              <tr><td><b>ATAT</b></td><td>Rata-rata TAT</td><td>ΣTAT ÷ n</td></tr>
+              <tr><td><b>ART</b></td><td>Rata-rata RT</td><td>ΣRT ÷ n</td></tr>
+            </tbody>
+          </table></div>
+        </div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a4">Langkah mengerjakan soal secara manual</button></h3>
+        <div id="a4" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body">
+          <ol class="mb-0">
+            <li>Tulis tabel proses: AT, BT, dan prioritas.</li>
+            <li>Mulai dari waktu 0. Cari proses yang sudah tiba (AT ≤ waktu sekarang).</li>
+            <li>Pilih proses dengan prioritas tertinggi. Jika sama, pilih AT paling kecil.</li>
+            <li>Jalankan: non-preemptive sampai selesai, preemptive sampai ada proses lebih prioritas datang.</li>
+            <li>Ulangi sampai semua proses selesai, lalu gambar Gantt chart.</li>
+            <li>Hitung CT, TAT, WT, RT tiap proses, kemudian rata-ratanya.</li>
+          </ol>
+        </div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a5">Kelebihan, kekurangan, dan starvation</button></h3>
+        <div id="a5" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body">
+          <b>Kelebihan:</b> proses penting selesai lebih cepat dan mudah dikonfigurasi.<br>
+          <b>Kekurangan:</b> proses berprioritas rendah bisa menunggu sangat lama, bahkan tidak pernah dijalankan (<i>starvation</i>).<br>
+          <b>Solusi:</b> <i>aging</i>, yaitu menaikkan prioritas proses secara bertahap seiring lamanya ia menunggu.
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+</div></div>
+<main>
+<div class="page container pb-5" data-page="kalkulator">
+  <!-- KALKULATOR -->
+  <section id="kalkulator" class="section">
+    <h2>Kalkulator Soal</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="paper-card">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Mode</label>
+              <div class="btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="mode" id="mNon" value="non" checked>
+                <label class="btn btn-outline-ink" for="mNon">Non-preemptive</label>
+                <input type="radio" class="btn-check" name="mode" id="mPre" value="pre">
+                <label class="btn btn-outline-ink" for="mPre">Preemptive</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="rule">Aturan prioritas</label>
+              <select id="rule" class="form-select">
+                <option value="low">Angka kecil = prioritas tinggi</option>
+                <option value="high">Angka besar = prioritas tinggi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle" id="inputTable">
+              <thead><tr><th>Proses</th><th>AT</th><th>BT</th><th>Prioritas</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div id="alertBox"></div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-accent" id="btnCalc"><i class="bi bi-play-fill me-1"></i>Hitung & tampilkan</button>
+            <button class="btn btn-outline-ink" id="btnAdd"><i class="bi bi-plus-lg me-1"></i>Tambah proses</button>
+            <div class="dropdown">
+              <button class="btn btn-outline-ink dropdown-toggle" data-bs-toggle="dropdown">Contoh soal</button>
+              <ul class="dropdown-menu">
+                <li><button class="dropdown-item" data-ex="0">Contoh dasar (5 proses)</button></li>
+                <li><button class="dropdown-item" data-ex="1">Contoh dengan CPU idle</button></li>
+                <li><button class="dropdown-item" data-ex="2">Contoh untuk preemptive</button></li>
+              </ul>
+            </div>
+            <button class="btn btn-outline-ink" id="btnRand"><i class="bi bi-shuffle me-1"></i>Acak</button>
+            <button class="btn btn-link text-danger" id="btnReset">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="paper-card guide">
+          <h3 class="h5">Cara memakai</h3>
+          <ol class="ps-3 mb-3">
+            <li>Pilih mode dan aturan prioritas sesuai soal.</li>
+            <li>Isi AT, BT, dan prioritas tiap proses. Tambah baris jika perlu.</li>
+            <li>Tekan <b>Hitung & tampilkan</b>.</li>
+            <li>Gulir ke bawah untuk melihat Gantt chart, tabel, dan langkah pengerjaan.</li>
+          </ol>
+          <div class="small text-muted">Jika prioritas sama, proses dengan AT lebih kecil dipilih lebih dulu. Jika AT juga sama, urutan baris yang dipakai. Semua nilai berupa bilangan bulat.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HASIL -->
+  <section id="hasil" class="section">
+    <h2>Hasil Perhitungan</h2>
+    <div id="empty" class="paper-card text-center text-muted py-5">
+      <i class="bi bi-bar-chart-steps fs-1 d-block mb-2"></i>
+      Belum ada hasil. Isi soal di atas lalu tekan <b>Hitung & tampilkan</b>.
+    </div>
+    <div id="result" class="d-none">
+      <div class="row g-3 mb-3" id="stats"></div>
+      <a href="#simulasi" class="btn btn-accent mb-4"><i class="bi bi-play-circle me-1"></i>Lihat simulasi langkah demi langkah</a>
+
+      <div class="paper-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h3 class="h5 mb-0">Gantt Chart</h3>
+          <button class="btn btn-sm btn-outline-ink" id="btnReplay"><i class="bi bi-arrow-repeat me-1"></i>Putar ulang</button>
+        </div>
+        <div id="gantt"></div>
+      </div>
+
+      <div class="paper-card mb-4">
+        <h3 class="h5">Tabel Hasil</h3>
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0 text-center" id="resTable"></table></div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="paper-card h-100">
+            <h3 class="h5">Langkah penjadwalan</h3>
+            <ol class="steps" id="steps"></ol>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="paper-card h-100">
+            <h3 class="h5">Perhitungan per proses</h3>
+            <div id="formulas"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="page container pb-5" data-page="simulasi">
+  <!-- SIMULASI -->
+  <section id="simulasi" class="section">
+    <h2>Simulasi Langkah demi Langkah</h2>
+    <p class="text-muted">Memakai soal dan mode dari Kalkulator. Maju dan perhatikan siapa yang berjalan di CPU serta isi antreannya. Nyalakan <b>Mode tebak</b> untuk menebak dulu sebelum jawabannya muncul.</p>
+    <div class="paper-card">
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-2"><div class="sim-box"><div class="sim-l">Jam (t)</div><div class="sim-v" id="simClock">0</div></div></div>
+        <div class="col-6 col-lg-2"><div class="sim-box"><div class="sim-l">CPU menjalankan</div><div class="sim-v" id="simCpu">-</div></div></div>
+        <div class="col-12 col-lg-5"><div class="sim-box"><div class="sim-l">Antrean siap (urut prioritas)</div><div id="simReady" class="chips"></div></div></div>
+        <div class="col-12 col-lg-3"><div class="sim-box"><div class="sim-l">Sudah selesai</div><div id="simDone" class="chips"></div></div></div>
+      </div>
+      <div id="simGantt" class="mb-3"></div>
+      <div id="simQuiz" class="guess-box d-none" aria-live="polite"></div>
+      <div class="caption mb-3" id="simCaption" aria-live="polite"></div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <button class="btn btn-outline-ink" id="simPrev" aria-label="Mundur"><i class="bi bi-skip-backward-fill"></i> Back</button>
+        <button class="btn btn-accent" id="simPlay"><i class="bi bi-play-fill"></i> Auto-play</button>
+        <button class="btn btn-outline-ink" id="simNext" aria-label="Maju">Next <i class="bi bi-skip-forward-fill"></i></button>
+        <button class="btn btn-link" id="simReset">Ulang dari awal</button>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="simGuess"><label class="form-check-label fw-semibold" for="simGuess">Mode tebak</label></div>
+        <input type="range" class="form-range sim-range" id="simRange" min="0" value="0" aria-label="Geser waktu">
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="page container pb-5" data-page="latihan">
+  <!-- LATIHAN -->
+  <section id="latihan" class="section">
+    <h2>Latihan Mandiri</h2>
+    <p class="text-muted">Kerjakan sendiri lalu periksa. Aturan soal: angka prioritas kecil = prioritas tinggi; jika sama, AT lebih kecil didahulukan.</p>
+    <div class="paper-card">
+      <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+        <div><label class="form-label fw-semibold" for="pracMode">Mode soal</label>
+          <select id="pracMode" class="form-select"><option value="non">Non-preemptive</option><option value="pre">Preemptive</option></select></div>
+        <button class="btn btn-accent" id="pracNew"><i class="bi bi-dice-5 me-1"></i>Soal baru</button>
+      </div>
+      <h3 class="h6">Soal</h3>
+      <div class="table-responsive mb-4"><table class="table table-sm text-center mb-0" id="pracProblem"></table></div>
+      <h3 class="h6">Langkah 1: susun urutan Gantt chart</h3>
+      <p class="small text-muted">Klik proses sesuai urutan di Gantt chart. Pada mode preemptive, satu proses boleh muncul lebih dari sekali.</p>
+      <div id="pracPick" class="chips mb-2"></div>
+      <div class="seq-box mb-2" id="pracSeq" aria-live="polite"></div>
+      <button class="btn btn-sm btn-outline-ink" id="pracUndo">Hapus terakhir</button>
+      <button class="btn btn-sm btn-link" id="pracClear">Kosongkan</button>
+      <h3 class="h6 mt-4">Langkah 2: isi tabel hasil</h3>
+      <div class="table-responsive"><table class="table align-middle text-center" id="pracTable"></table></div>
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3"><label class="form-label" for="pr_awt">AWT</label><input type="number" step="any" id="pr_awt" class="form-control"></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="pr_atat">ATAT</label><input type="number" step="any" id="pr_atat" class="form-control"></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="pr_art">ART</label><input type="number" step="any" id="pr_art" class="form-control"></div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-accent" id="pracCheck"><i class="bi bi-check2-circle me-1"></i>Periksa jawaban</button>
+        <button class="btn btn-outline-ink" id="pracKey">Lihat kunci jawaban</button>
+      </div>
+      <div id="pracFb" class="mt-3" aria-live="polite"></div>
+      <div id="pracKeyGantt" class="mt-3"></div>
+    </div>
+  </section>
+
+</div>
+<div class="page container pb-5" data-page="starvation">
+  <!-- STARVATION -->
+  <section id="aging" class="section">
+    <h2>Starvation dan Aging</h2>
+    <p class="text-muted">PL berprioritas rendah (9) menunggu, sementara proses H1 sampai H6 berprioritas tinggi (2) datang terus-menerus. Geser interval aging dan lihat kapan PL akhirnya dijalankan.</p>
+    <div class="paper-card">
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-md-8">
+          <label class="form-label fw-semibold" for="agK">Aging: prioritas PL naik 1 tingkat setiap <b id="agKv">3</b> satuan waktu menunggu</label>
+          <input type="range" class="form-range" id="agK" min="1" max="8" value="3">
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-12"><h3 class="h6"><i class="bi bi-x-octagon text-danger me-1"></i>Tanpa aging</h3><div id="agOff"></div><div class="caption mt-2" id="agOffTxt"></div></div>
+        <div class="col-12"><h3 class="h6"><i class="bi bi-check-circle text-success me-1"></i>Dengan aging</h3><div id="agOn"></div><div class="caption mt-2" id="agOnTxt"></div></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="page container pb-5" data-page="kuis">
+  <!-- KUIS -->
+  <section id="kuis" class="section">
+    <h2>Kuis Pemahaman</h2>
+    <p class="text-muted">8 soal acak berisi konsep dan hitungan. Setiap kali mengulang, soalnya berganti.</p>
+    <div class="paper-card" id="quiz"></div>
+  </section>
+</div>
+</main>
+
+<footer class="py-4 text-center small text-muted">Priority Scheduling – media belajar Sistem Operasi</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
